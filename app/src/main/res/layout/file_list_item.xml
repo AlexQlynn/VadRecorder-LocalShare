@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginTop="3dp"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/divider"
+    app:strokeWidth="1dp">
+
+    <!-- 横向：对号（常驻占位） | 文件名+进度+元信息 | 云同步 | 播放，全部垂直居中 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
+        <!-- 对号：始终占位（不显示时 invisible 而非 gone），文件名/元信息不移位 -->
+        <ImageView
+            android:id="@+id/ivCheck"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="选择"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_check"
+            android:visibility="invisible"
+            app:tint="@color/primary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <!-- 播放进度（仅正在播放的项显示）：换成 SeekBar，支持在条上任意位置拖动 / 点击跳转 -->
+            <SeekBar
+                android:id="@+id/pbProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:max="1000"
+                android:min="0"
+                android:progress="0"
+                android:minHeight="16dp"
+                android:thumbOffset="8dp"
+                android:progressDrawable="@drawable/bg_seek_track"
+                android:thumb="@drawable/bg_seek_thumb"
+                android:thumbTint="@null"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 云同步（与播放、对号等大） -->
+        <ImageButton
+            android:id="@+id/btnSync"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="同步到 IMA"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cloud"
+            app:tint="@color/recording_red" />
+
+        <!-- 正在同步：确定性圆环，按真实上传字节 0→100，转满一圈=这一个文件传完 -->
+        <ProgressBar
+            android:id="@+id/pbSync"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/bg_sync_ring"
+            android:visibility="gone" />
+
+        <!-- 「从云端删除」等短事务：沿用无限转圈，与上传进度圆环互斥显示 -->
+        <ProgressBar
+            android:id="@+id/pbSyncSpin"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/primary"
+            android:visibility="gone" />
+
+        <!-- 播放（与云同步、对号等大） -->
+        <ImageButton
+            android:id="@+id/btnPlay"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="播放/暂停"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_play"
+            app:tint="@color/primary" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

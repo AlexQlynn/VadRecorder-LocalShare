@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_quad">
+    <!-- 淡出 + 轻微下沉 -->
+    <alpha
+        android:duration="110"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
+    <translate
+        android:duration="110"
+        android:fromYDelta="0"
+        android:toYDelta="6%" />
+</set>

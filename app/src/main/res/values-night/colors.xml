@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌色（深色下提亮，保证对比度） -->
+    <color name="primary">#6E9BFF</color>
+    <color name="primary_dark">#3A6FE0</color>
+    <color name="accent">#6E9BFF</color>
+
+    <!-- 表面与文字（深色） -->
+    <color name="bg">#0E131D</color>
+    <color name="surface">#18202E</color>
+    <color name="surface_alt">#222C3D</color>
+    <color name="text_primary">#EAF0FB</color>
+    <color name="text_secondary">#93A0B8</color>
+    <color name="divider">#2A3548</color>
+
+    <!-- 录音主按钮 -->
+    <color name="record">#EF4C58</color>
+    <color name="record_stop">#3A465F</color>
+    <color name="record_halo">#26EF4C58</color>
+    <color name="on_record">#FFFFFF</color>
+
+    <!-- 状态 -->
+    <color name="recording_red">#FF6B75</color>
+    <color name="idle_gray">#7C889F</color>
+
+    <!-- 分贝电平条 -->
+    <color name="level_low">#3DD68C</color>
+    <color name="level_mid">#FFC24D</color>
+    <color name="level_high">#FF6B6B</color>
+    <color name="level_track">#2A3548</color>
+
+    <color name="ripple">#33FFFFFF</color>
+
+    <!-- 与浅色资源保持一致：启动图标始终是深色模式暗灰基底 -->
+    <color name="ic_launcher_background">#23272F</color>
+</resources>

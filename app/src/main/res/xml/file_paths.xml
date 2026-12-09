@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 录音保存在应用外部存储的 Recordings 目录，分享 / 打开目录时通过 FileProvider 暴露 -->
+    <external-files-path
+        name="recordings"
+        path="Recordings" />
+</paths>

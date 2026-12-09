@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- 录音配置不属于需要备份/恢复的数据，避免换机后自动开始录音 -->
+    <exclude domain="sharedpref" path="vad_recorder.xml" />
+</full-backup-content>

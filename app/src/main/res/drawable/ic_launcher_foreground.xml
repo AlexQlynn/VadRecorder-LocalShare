@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  深色模式启动图标前景：暗灰基底（@color/ic_launcher_background）上用浅灰白麦克风，
+  右上角一枚红色录音指示点。笔画收进 adaptive icon 的 66dp 安全圆内，
+  避免被不同厂商的圆形/方形/水滴形遮罩裁掉。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 麦克风主体 -->
+    <path
+        android:fillColor="#E9EEF8"
+        android:pathData="M54,28 C47.4,28 42,33.4 42,40 L42,53 C42,59.6 47.4,65 54,65 C60.6,65 66,59.6 66,53 L66,40 C66,33.4 60.6,28 54,28 Z" />
+
+    <!-- 麦克风弧形支架 -->
+    <path
+        android:fillColor="#E9EEF8"
+        android:pathData="M34,49 L34,55 C34,66 43,75 54,75 C65,75 74,66 74,55 L74,49 L69,49 L69,55 C69,63.3 62.3,70 54,70 C45.7,70 39,63.3 39,55 L39,49 Z" />
+
+    <!-- 立杆与底座 -->
+    <path
+        android:fillColor="#E9EEF8"
+        android:pathData="M51.5,75 L56.5,75 L56.5,83 L51.5,83 Z" />
+    <path
+        android:fillColor="#E9EEF8"
+        android:pathData="M44,83 L64,83 L64,86 L44,86 Z" />
+
+    <!-- 录音指示点：暗底上唯一的暖色点缀 -->
+    <path
+        android:fillColor="#EF4C58"
+        android:pathData="M69,31 A4.2,4.2 0 1,0 77.4,31 A4.2,4.2 0 1,0 69,31 Z" />
+</vector>

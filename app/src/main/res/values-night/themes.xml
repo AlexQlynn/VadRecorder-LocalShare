@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式：仅覆盖状态栏/导航栏图标明暗，其余颜色自动取 values-night/colors.xml -->
+    <style name="Theme.VadRecorder" parent="Theme.VadRecorder.Base">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

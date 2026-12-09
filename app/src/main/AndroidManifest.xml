@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 录音 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 7*24 常驻前台服务；Android 14(API 34) 起麦克风类型的前台服务需要专属权限 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- 前台服务通知（Android 13 / API 33 起需运行时申请） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 息屏后保持 CPU 运行，保证长时间不中断 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 自动上传录音到 IMA 知识库（HTTPS） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- 定时开关录音：精确闹钟。API 31/32 需 SCHEDULE_EXACT_ALARM；
+         API 33+ 由 USE_EXACT_ALARM 自动授予（Google Play 对后者有用途审核，
+         本应用核心功能即定时录音，属闹钟类）。用户仍可在「闹钟和提醒」里关掉，
+         ScheduleManager 会检测并降级为不精确闹钟，不做强制弹窗。 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 开机 / 升级后重建定时闹钟 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="true" />
+
+    <application
+        android:name=".RecorderApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VadRecorder">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 磁贴长按：系统默认会跳「应用信息」，声明 ACTION_QS_TILE_PREFERENCES
+                 后改为直接打开本应用主界面（需求：长按磁贴 = 打开应用）。
+                 该 Activity 必须 exported=true，MainActivity 已满足。 -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="设置" />
+
+        <activity
+            android:name=".FileListActivity"
+            android:exported="false"
+            android:label="录音文件" />
+
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false"
+            android:label="帮助与指南" />
+
+        <activity
+            android:name=".DonateActivity"
+            android:exported="false"
+            android:label="赞赏" />
+
+        <!-- 接收「其它 App 分享音频到本 App」：导入列表并自动做离线 VAD 处理。
+             同时注册单条与多条分享；除 audio/* 外补几个常见 mime，覆盖用
+             application/octet-stream 或视频容器承载音频的分享来源。 -->
+        <activity
+            android:name=".ShareReceiveActivity"
+            android:exported="true"
+            android:label="导入并 VAD 处理"
+            android:theme="@style/Theme.VadRecorder">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+        <!-- 桌面快捷方式落点：透明无界面，点击即开始/停止录音 -->
+        <activity
+            android:name=".ShortcutToggleActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="一键录音"
+            android:taskAffinity=""
+            android:theme="@style/Theme.VadRecorder.Translucent" />
+
+        <!-- 录音运行在前台服务中，声明 microphone 类型以满足 Android 14 的要求。
+             stopWithTask=false（默认值，显式写出）：用户从最近任务划掉时服务不会被
+             系统直接闷杀，仍能收到 onTaskRemoved 回调做同步收尾（落盘「已停止」、
+             移除常驻通知、请求磁贴熄灭）。若设为 true 反而会让状态来不及归位，
+             重现「通知/磁贴假装还在录音」的问题。 -->
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- 快捷设置磁贴：下拉控制栏点一下开始 / 再点一下停止（Android 7.0+）。
+             BIND_QUICK_SETTINGS_TILE 保证只有系统能绑定；ACTIVE_TILE 让系统在
+             状态可能变化时更主动回调 onStartListening，磁贴高亮更跟手。 -->
+        <service
+            android:name=".RecordTileService"
+            android:exported="true"
+            android:label="VAD 录音"
+            android:icon="@drawable/ic_qs_tile_idle"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <!-- 这是双态开关磁贴：让系统按住「可切换」语义处理无障碍与状态朗读 -->
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- 定时闹钟兜底重算：开机 / 升级 / 时间时区变化 / 精确闹钟权限变化。
+             exported=false 只接受系统广播；这里绝不启动前台服务（Android 14 起
+             BOOT_COMPLETED 接收器禁止启动 microphone 类型 FGS）。 -->
+        <receiver
+            android:name=".ScheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 分享录音 / 打开所在目录时，把应用私有目录下的音频以 content:// 形式安全地暴露给其它 App -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 快捷设置磁贴的「待机 / 熄灭」图标。
+     QS 磁贴图标要求是「纯白单色 + 透明底」，颜色由系统按 ACTIVE / INACTIVE
+     状态着色，App 无法自己指定红/灰，因此用「描边空心 vs 实心填充」来表达
+     亮起 / 熄灭：录音中 = 实心麦克风（ic_qs_tile_record，点亮），
+     未录音 = 这枚空心轮廓麦克风（熄灭），跨 ROM、深浅主题都稳定可辨。
+     描边加粗到 2dp，避免系统对 INACTIVE 图标降透明度后细线看不清。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 麦克风头：空心轮廓 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+
+    <!-- U 形支架 + 竖杆 + 底座：空心轮廓 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6,11c0,3.31 2.69,6 6,6s6,-2.69 6,-6 M12,17v4 M8.5,21h7"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+</vector>

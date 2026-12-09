@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.vadrecorder.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.vadrecorder.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 31
+        versionName '1.0'
+
+        // MP3 编码需要编译内嵌的 LAME 源码，构建机需安装 NDK + CMake
+        // （Android Studio: Settings > SDK Tools > 勾选 NDK (Side by side) 与 CMake）
+        //
+        // 侧载 APK 只保留真机架构。ONNX Runtime 每个 ABI 的 .so 有 12~20MB，
+        // 若把 x86 / x86_64（仅模拟器/少数 x86 设备）也打进来，通用包会多出 ~40MB。
+        // 需要在 x86 模拟器上运行时，把下面两行加回 'x86_64', 'x86' 重新构建即可。
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // ONNX Runtime 的 4 个 ABI 原生库合计约 68 MB。AGP 默认把 .so 不压缩、
+    // 页对齐存放（便于系统直接 mmap），会让通用 APK 膨胀到 70MB+。
+    // 这里改为压缩存放，安装时由系统解压到 /data/app/.../lib/，
+    // 可显著减小下载体积，System.loadLibrary 行为不变。
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // Silero VAD 端侧神经网络推理（内含 4 个 ABI 的 libonnxruntime*.so）
+    // 模型本体 629 KB 放在 app/src/main/assets/silero_vad.onnx
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.19.2'
+}

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup_menu"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:id="@+id/miRename"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuRename"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="重命名"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_rename" />
+
+        <TextView
+            android:id="@+id/tvMenuRename"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="重命名"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/divRename"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
+        android:id="@+id/miVad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuVad"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="VAD 处理"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_vad_process" />
+
+        <TextView
+            android:id="@+id/tvMenuVad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="VAD 处理（去静音）"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
+        android:id="@+id/miShare"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuShare"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="分享"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_share" />
+
+        <TextView
+            android:id="@+id/tvMenuShare"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="分享"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/divider" />
+
+    <!-- 批量上传到 IMA：仅上传未同步项，已同步的自动跳过 -->
+    <LinearLayout
+        android:id="@+id/miUpload"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuUpload"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="上传到 IMA"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cloud_upload" />
+
+        <TextView
+            android:id="@+id/tvMenuUpload"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="上传到 IMA"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/divUpload"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
+        android:id="@+id/miDelete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuDelete"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="删除"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_trash" />
+
+        <TextView
+            android:id="@+id/tvMenuDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="删除"
+            android:textColor="@color/recording_red"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
+        android:id="@+id/miCancel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
+
+        <ImageView
+            android:id="@+id/ivMenuCancel"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="取消选择"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cancel" />
+
+        <TextView
+            android:id="@+id/tvMenuCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="取消选择"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>
