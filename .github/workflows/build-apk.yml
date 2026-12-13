@@ -18,14 +18,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" "cmake;3.22.1"
-
-      - name: Accept Android licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+      # ubuntu-latest runner 已预装 Android SDK（含 platform 34、build-tools、
+      # NDK 25.2.9519653、CMake 3.22.1）。此处仅按需补装并接受许可，
+      # 不再调用 android-actions/setup-android（该 action 安装已废弃的 tools 包会失败）。
+      - name: Install missing SDK components and accept licenses
+        run: |
+          SDK="$ANDROID_HOME"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;25.2.9519653" \
+            "cmake;3.22.1"
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
