@@ -108,6 +108,16 @@
             </intent-filter>
         </activity>
 
+        <!-- 「录音分享提醒」通知的落点：透明无界面中转，拿到前台身份后弹系统分享面板。
+             必须 exported=true 才能让通知的 PendingIntent 拉起；无 intent-filter，只接受显式调用。 -->
+        <activity
+            android:name=".ShareLaunchActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:taskAffinity=""
+            android:theme="@style/Theme.VadRecorder.Translucent" />
+
         <!-- 桌面快捷方式落点：透明无界面，点击即开始/停止录音 -->
         <activity
             android:name=".ShortcutToggleActivity"

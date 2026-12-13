@@ -34,6 +34,8 @@ object Prefs {
     private const val KEY_RECORDING = "recording"
     private const val KEY_THEME = "theme"
     private const val KEY_IMA = "ima_config"
+    /** 分段完成后的输出方式：ima=上传知识库 / share=本机分享 / off=仅本地保存 */
+    private const val KEY_OUTPUT_MODE = "output_mode"
     /** 录音循环最后一次打心跳的 wall clock（毫秒） */
     private const val KEY_HEARTBEAT = "heartbeat_ms"
     /** 最近一次录音文件成功封口写盘的墙钟时间（毫秒），供「上次录音最后保存到」提示 */
@@ -78,6 +80,11 @@ object Prefs {
     const val THEME_SYSTEM = 0
     const val THEME_LIGHT = 1
     const val THEME_DARK = 2
+
+    /** 分段完成后的输出方式（默认 ima，兼容老用户：升级后行为不变） */
+    const val OUTPUT_IMA = "ima"
+    const val OUTPUT_SHARE = "share"
+    const val OUTPUT_OFF = "off"
 
     private fun sp(context: Context) =
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -253,6 +260,15 @@ object Prefs {
 
     fun loadImaConfig(context: Context): ImaConfig =
         ImaConfig.fromJson(sp(context).getString(KEY_IMA, null))
+
+    /** 输出方式；未设置过返回 ima，保证升级后原有上传行为不变 */
+    fun loadOutputMode(context: Context): String =
+        sp(context).getString(KEY_OUTPUT_MODE, OUTPUT_IMA) ?: OUTPUT_IMA
+
+    fun saveOutputMode(context: Context, mode: String) {
+        val safe = if (mode in setOf(OUTPUT_IMA, OUTPUT_SHARE, OUTPUT_OFF)) mode else OUTPUT_IMA
+        sp(context).edit().putString(KEY_OUTPUT_MODE, safe).apply()
+    }
 
     // ---- 自定义保存位置（SAF tree Uri，权限由 Activity 侧 takePersistableUriPermission 持有）----
 

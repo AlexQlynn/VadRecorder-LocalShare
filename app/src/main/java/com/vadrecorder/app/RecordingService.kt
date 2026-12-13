@@ -195,6 +195,8 @@ class RecordingService : Service() {
     private var stopDeadlineMs = 0L
     private var recordThread: Thread? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    /** 本次服务生命周期内是否已发过「录音可分享」提醒，避免 finish 多次调用重复通知 */
+    private var shareNoticePosted = false
 
     /**
      * 运行期 VAD 档位（由主线程通过 [ACTION_SET_VAD_MODE] 设置，
@@ -608,6 +610,11 @@ class RecordingService : Service() {
         // 能走到这里都是「优雅退出」；强杀不会回调，那份兜底由心跳 + 启动自愈承担。
         // settleUiState() 幂等，重复调用无副作用。
         settleUiState()
+        // share 模式的兜底：finish 未走到时（如直接 stopSelf）仍保证提醒发出，标记去重。
+        if (!shareNoticePosted && Prefs.loadOutputMode(this) == Prefs.OUTPUT_SHARE) {
+            shareNoticePosted = true
+            ShareOutput.publishIfAny(this)
+        }
         releaseWakeLock()
         unregisterChargingMonitor()
         abandonAudioFocus()
@@ -771,6 +778,12 @@ class RecordingService : Service() {
     private fun finish() {
         running = false
         settleUiState()
+        // 输出方式为「本机分享」时，本次录制已收尾，发一条汇总提醒把本段所有文件一起分享。
+        // 用标记保证一次服务生命周期只发一次（finish 可能被看门狗/主循环重复触发）。
+        if (!shareNoticePosted && Prefs.loadOutputMode(this) == Prefs.OUTPUT_SHARE) {
+            shareNoticePosted = true
+            ShareOutput.publishIfAny(this)
+        }
         releaseWakeLock()
         unregisterChargingMonitor()
         abandonAudioFocus()
@@ -1121,19 +1134,32 @@ class RecordingService : Service() {
                         ExternalStore.copyCompleted(this@RecordingService, target, fileDayKey)
                     }.getOrNull()
                 } else null
+                // 输出方式：ima=上传知识库 / share=登记待本机分享 / off=仅本地保存
+                val outputMode = Prefs.loadOutputMode(this@RecordingService)
                 if (safUri != null) {
                     val name = target.name
                     val size = target.length()
                     val removed = runCatching { target.delete() }.getOrDefault(false)
                     if (!removed) Log.w(TAG, "本地副本删除失败，仍保留：$name")
-                    // 只有重命名成功（编码器已正常 close、文件完整）才入队上传
-                    runCatching {
-                        ImaUploader.onFileCompleted(this@RecordingService, safUri, name, size, durMs)
+                    // 只有重命名成功（编码器已正常 close、文件完整）才进入输出流程
+                    when (outputMode) {
+                        Prefs.OUTPUT_SHARE -> runCatching {
+                            ShareOutput.collectUri(this@RecordingService, safUri, name)
+                        }
+                        Prefs.OUTPUT_IMA -> runCatching {
+                            ImaUploader.onFileCompleted(this@RecordingService, safUri, name, size, durMs)
+                        }
+                        // off：仅本地保存，什么都不做
                     }
                 } else {
-                    // 没配置自定义位置，或复制失败：保留本地文件并作为上传源（绝不丢数据）
-                    runCatching {
-                        ImaUploader.onFileCompleted(this@RecordingService, target, durMs)
+                    // 没配置自定义位置，或复制失败：保留本地文件（绝不丢数据）
+                    when (outputMode) {
+                        Prefs.OUTPUT_SHARE -> runCatching {
+                            ShareOutput.collect(this@RecordingService, target)
+                        }
+                        Prefs.OUTPUT_IMA -> runCatching {
+                            ImaUploader.onFileCompleted(this@RecordingService, target, durMs)
+                        }
                     }
                 }
             }

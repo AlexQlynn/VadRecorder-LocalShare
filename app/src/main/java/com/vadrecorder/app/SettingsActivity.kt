@@ -92,6 +92,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var btnAddShortcut: MaterialButton
     private lateinit var etCheckpointMinutes: EditText
 
+    // ---- 输出方式 ----
+    private lateinit var rgOutputMode: RadioGroup
+
     // ---- IMA 自动上传 ----
     private lateinit var switchImaEnabled: SwitchCompat
     private lateinit var etImaClientId: EditText
@@ -163,8 +166,10 @@ class SettingsActivity : AppCompatActivity() {
         setupAdapters()
         applyConfigToUi(Prefs.loadConfig(this) ?: RecordingConfig())
         applyImaToUi(Prefs.loadImaConfig(this))
+        applyOutputModeUi()
         setupListeners()
         setupImaListeners()
+        setupOutputModeListener()
         updateDependentUi()
         updateSplitUi()
         updateVadUi()
@@ -213,6 +218,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onPause()
         saveConfig()
         saveImaConfig()
+        saveOutputMode()
     }
 
     // ------------------------------------------------------------------
@@ -308,6 +314,8 @@ class SettingsActivity : AppCompatActivity() {
         btnResetSaveDir = findViewById(R.id.btnResetSaveDir)
         btnAddShortcut = findViewById(R.id.btnAddShortcut)
         etCheckpointMinutes = findViewById(R.id.etCheckpointMinutes)
+
+        rgOutputMode = findViewById(R.id.rgOutputMode)
 
         switchImaEnabled = findViewById(R.id.switchImaEnabled)
         etImaClientId = findViewById(R.id.etImaClientId)
@@ -673,6 +681,50 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // ------------------------------------------------------------------
+    // 输出方式（ima / share / off）
+    // ------------------------------------------------------------------
+
+    /** 从 Prefs 回填单选；suppressSave 防止回填时的 onCheckedChanged 误写回 */
+    private fun applyOutputModeUi() {
+        suppressSave = true
+        rgOutputMode.check(
+            when (Prefs.loadOutputMode(this)) {
+                Prefs.OUTPUT_SHARE -> R.id.rbOutputShare
+                Prefs.OUTPUT_OFF -> R.id.rbOutputOff
+                else -> R.id.rbOutputIma
+            }
+        )
+        rgOutputMode.post { suppressSave = false }
+    }
+
+    private fun setupOutputModeListener() {
+        rgOutputMode.setOnCheckedChangeListener { _, checkedId ->
+            if (suppressSave) return@setOnCheckedChangeListener
+            val mode = when (checkedId) {
+                R.id.rbOutputShare -> Prefs.OUTPUT_SHARE
+                R.id.rbOutputOff -> Prefs.OUTPUT_OFF
+                else -> Prefs.OUTPUT_IMA
+            }
+            val changed = mode != Prefs.loadOutputMode(this)
+            Prefs.saveOutputMode(this, mode)
+            // 离开 share 模式（或切进来）都清掉残留的待分享列表，避免新旧模式串数据
+            if (changed) {
+                ShareOutput.clear(this)
+                ShareOutput.cancelNotification(this)
+            }
+        }
+    }
+
+    private fun currentOutputMode(): String = when (rgOutputMode.checkedRadioButtonId) {
+        R.id.rbOutputShare -> Prefs.OUTPUT_SHARE
+        R.id.rbOutputOff -> Prefs.OUTPUT_OFF
+        else -> Prefs.OUTPUT_IMA
+    }
+
+    private fun saveOutputMode() {
+        if (!suppressSave) Prefs.saveOutputMode(this, currentOutputMode())
+    }
+
     // IMA 自动上传配置
     // ------------------------------------------------------------------
 
